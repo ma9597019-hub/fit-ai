@@ -2349,19 +2349,33 @@ ul { list-style: none; }
   transform:translateY(-2px);
 }
 
-/* ---- Exercise animation player ---- */
-.ex-anim{position:relative;width:100%;background:var(--bg-elevated);border-radius:var(--r-md,12px);overflow:hidden}
-.ex-anim-stage{position:absolute;inset:0;background-repeat:no-repeat;background-position:0 0;display:flex;align-items:center;justify-content:center}
-.ex-anim-stage.ready{background-color:#fff}
+/* ---- Exercise animation player (v2: HiDPI canvas + auto-crop + phase strip) ---- */
+.ex-anim-wrap{display:flex;flex-direction:column;gap:10px}
+.ex-anim{position:relative;width:100%;background:var(--bg-elevated);border-radius:var(--r-lg,16px);overflow:hidden;display:flex;flex-direction:column;border:1px solid var(--border)}
+.ex-anim-stage{position:relative;flex:1;min-height:0;display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg,var(--bg-elevated),var(--bg-card))}
+.ex-anim-stage:not(.ready):not(.failed)::before{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.06) 50%,transparent 70%);background-size:200% 100%;animation:exShimmer 1.2s linear infinite}
+@keyframes exShimmer{from{background-position:200% 0}to{background-position:-200% 0}}
+.ex-anim-stage.ready{background:radial-gradient(circle at 50% 40%,#fff 0%,#eef2f6 100%)}
+.ex-anim-canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .ex-anim-fallback{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;padding:8px}
-.ex-anim[data-controls="1"]{aspect-ratio:4/3;height:auto !important;min-height:200px}
-.ex-anim-bar{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;gap:6px;padding:6px 8px;background:rgba(8,11,15,.78);backdrop-filter:blur(4px);direction:ltr}
-.ex-anim-btn{background:var(--bg-card);color:var(--text-primary);border:1px solid var(--border);border-radius:8px;min-width:34px;height:30px;font-size:14px;cursor:pointer}
+.ex-anim[data-controls="1"]{aspect-ratio:4/3;height:auto !important;min-height:240px;max-height:72vh}
+.ex-anim-zoom{position:absolute;top:8px;inset-inline-end:8px;z-index:3;width:34px;height:34px;border-radius:10px;background:rgba(8,11,15,.62);color:#fff;border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(4px);font-size:16px;line-height:1;cursor:pointer}
+.ex-anim-bar{position:relative;display:flex;align-items:center;gap:6px;padding:8px 10px;background:var(--bg-card);border-top:1px solid var(--border);direction:ltr}
+.ex-anim-btn{background:var(--bg-elevated);color:var(--text-primary);border:1px solid var(--border);border-radius:8px;min-width:36px;height:32px;font-size:14px;cursor:pointer}
 .ex-anim-btn.on{background:var(--primary);color:#000;border-color:var(--primary)}
-.ex-anim-phases{display:flex;gap:5px;margin-inline-start:auto}
+.ex-anim-phases{display:flex;gap:6px;margin-inline-start:auto;align-items:center}
 .ex-anim-dot{width:12px;height:12px;border-radius:50%;border:1px solid var(--primary);background:transparent;padding:0;cursor:pointer}
 .ex-anim-dot.on{background:var(--primary);box-shadow:0 0 6px var(--primary)}
-.ex-anim-lbl{font-size:11px;color:var(--text-secondary);min-width:64px;text-align:end}
+.ex-anim-lbl{font-size:11px;font-weight:600;color:var(--text-secondary);min-width:84px;text-align:end;direction:rtl;white-space:nowrap}
+.ex-anim-strip{display:grid;grid-template-columns:repeat(var(--n,4),1fr);gap:8px;direction:ltr}
+.ex-anim-th{display:flex;flex-direction:column;gap:5px;padding:4px;border-radius:10px;border:1px solid var(--border);background:var(--bg-card);cursor:pointer;color:var(--text-secondary);font-size:10px;font-weight:600;transition:border-color .15s,box-shadow .15s,color .15s}
+.ex-anim-th canvas{width:100%;aspect-ratio:1/1;border-radius:7px;background:#fff;display:block}
+.ex-anim-th span{text-align:center;line-height:1.3;direction:rtl}
+.ex-anim-th.on{border-color:var(--primary);color:var(--primary);box-shadow:0 0 0 1px var(--primary-glow),0 0 12px var(--primary-glow)}
+.ex-zoom{position:fixed;inset:0;z-index:100000;background:rgba(0,0,0,.93);display:flex;align-items:center;justify-content:center;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+.ex-zoom canvas{width:calc(100% - 24px);height:calc(100% - 96px);max-width:1100px;border-radius:14px;background:#fff;display:block}
+.ex-zoom-x{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));inset-inline-end:14px;width:40px;height:40px;border-radius:12px;background:rgba(255,255,255,.12);color:#fff;font-size:18px;border:1px solid rgba(255,255,255,.2);cursor:pointer}
+.ex-zoom-lbl{position:absolute;bottom:calc(22px + env(safe-area-inset-bottom,0px));left:0;right:0;text-align:center;color:#fff;font-weight:700;font-size:14px}
 
 </style>
 </head>
@@ -5501,7 +5515,7 @@ const Workout = {
     const badInjuries = hp ? (hp.injuries || []).filter(i => i !== 'none') : [];
     const hasRisk = this.exerciseHasRisk(ex, badInjuries);
 
-    const illustration = ExerciseIllustrations.render(ex.name);
+    const illustration = ExAnim.htmlByName(ex.name, { controls: true }) || ExerciseIllustrations.render(ex.name);
     const instructions = ExerciseIllustrations.getInstructions(ex.name);
     const muscleMap    = ExerciseIllustrations.getMuscleMap(ex.name);
 
@@ -5517,7 +5531,7 @@ const Workout = {
       ${hasRisk ? `<div style="padding:var(--space-3);background:var(--red-glow);border:1px solid rgba(255,68,68,0.3);border-radius:var(--r-md);margin-bottom:var(--space-3)"><div class="t-sm c-red">⚠️ قد يكون هذا التمرين غير مناسب بسبب إصاباتك. استشر مدربك أو اختر بديلاً.</div></div>` : ''}
 
       <!-- ANIMATED ILLUSTRATION -->
-      <div class="exercise-detail-header">
+      <div class="exercise-detail-header" style="height:auto;background:none;padding:0">
         ${illustration}
       </div>
 
@@ -7989,6 +8003,7 @@ const CoachExercises = {
       URL.revokeObjectURL(url);
       const cw = img.width / COLS, ch = img.height / ROWS;
       if (cw < 120 || ch < 120) { log.innerHTML = '<span style="color:var(--red)">الصورة صغيرة جداً — ولّد دقة أعلى</span>'; btn.disabled = false; return; }
+       const lowRes = (cw < 640 || ch < 560);   // each quarter-frame should be ~320px+ for a sharp result
       const pad = Math.round(Math.min(cw, ch) * 0.02);                       // trim gutters
       const qw = Math.floor((cw - pad * 2) / 2), qh = Math.floor((ch - pad * 2) / 2);
       let ok = 0, skipped = 0;
@@ -7997,15 +8012,15 @@ const CoachExercises = {
         if (!ExStore.getById(id)) { skipped++; continue; }
         btn.textContent = `جارٍ القص ${k + 1} / ${PER}`;
         const cx = (k % COLS) * cw + pad, cy = Math.floor(k / COLS) * ch + pad;
-        const c = document.createElement('canvas'); c.width = qw * 4; c.height = qh; const g = c.getContext('2d');
+        const c = document.createElement('canvas'); c.width = qw * 4; c.height = qh; const g = c.getContext('2d'); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
         g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height);
         for (let q = 0; q < 4; q++) g.drawImage(img, cx + (q % 2) * qw, cy + Math.floor(q / 2) * qh, qw, qh, q * qw, 0, qw, qh);
-        const blob = await new Promise(r => c.toBlob(r, 'image/webp', 0.85));
+        const blob = await new Promise(r => c.toBlob(r, 'image/webp', 0.95));
         if (!blob) { skipped++; continue; }
         await ExAnimDB.put(id, blob); ExStore.clearMissing(id); ok++;
         await new Promise(r => setTimeout(r, 0));
       }
-      log.innerHTML = `<div class="c-primary">✓ رُبط ${ok} رسم من الصفحة ${page}</div>` + (skipped ? `<div style="color:var(--amber)">تخطّى ${skipped}</div>` : '') + '<div class="c-muted">افتح بطاقة أي تمرين للتأكد من الترتيب.</div>';
+      log.innerHTML = `<div class="c-primary">✓ رُبط ${ok} رسم من الصفحة ${page}</div>` + (lowRes ? '<div style="color:var(--amber)">⚠️ دقة الصفحة منخفضة — ارفع نسخة أكبر (يفضّل 3000px+ عرض) للحصول على صورة أحدّ</div>' : '') + (skipped ? `<div style="color:var(--amber)">تخطّى ${skipped}</div>` : '') + '<div class="c-muted">افتح بطاقة أي تمرين للتأكد من الترتيب.</div>';
       Toast.success('تم ربط ' + ok + ' رسم ✓'); this.render();
     } catch (e) { log.innerHTML = '<span style="color:var(--red)">تعذّر قراءة الصورة</span>'; }
     btn.disabled = false; btn.textContent = '✂️ قصّ وربط الصفحة';
@@ -8570,7 +8585,7 @@ const ExAnimDB = {
       const u = URL.createObjectURL(blob); this._urls.set(id, u); return u;
     } catch (e) { return null; }
   },
-  /** Compress any landscape sprite to <=1600px WebP (mobile friendly). Returns {blob} or {error}. */
+  /** Compress any landscape sprite to <=4096px WebP @95% (keeps detail sharp). Returns {blob} or {error}. */
   compress(file) {
     return new Promise(resolve => {
       if (!/^image\/(png|webp|jpeg)$/.test(file.type)) return resolve({ error: 'صيغة غير مدعومة' });
@@ -8579,9 +8594,9 @@ const ExAnimDB = {
       img.onload = () => {
         URL.revokeObjectURL(url);
         if (img.width < img.height * 2) return resolve({ error: 'ليست 4 إطارات في صف أفقي' });
-        const w = Math.min(1600, img.width), h = Math.round(img.height * w / img.width);
-        const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(img, 0, 0, w, h);
-        c.toBlob(b => resolve(b ? { blob: b } : { error: 'فشل الضغط' }), 'image/webp', 0.8);
+        const w = Math.min(4096, img.width), h = Math.round(img.height * w / img.width);
+        const c = document.createElement('canvas'); c.width = w; c.height = h; const g2 = c.getContext('2d'); g2.imageSmoothingEnabled = true; g2.imageSmoothingQuality = 'high'; g2.drawImage(img, 0, 0, w, h);
+        c.toBlob(b => resolve(b ? { blob: b } : { error: 'فشل الضغط' }), 'image/webp', 0.95);
       };
       img.onerror = () => resolve({ error: 'ملف تالف' });
       img.src = url;
@@ -8599,25 +8614,41 @@ const FITAI_ANIM_FRAMES = {"ex271": 4, "ex272": 4, "ex273": 4, "ex274": 2, "ex27
 
 const ExAnim = {
   PHASES: [ {ar:'البداية',en:'Start'}, {ar:'منتصف الحركة',en:'Mid'}, {ar:'النهاية',en:'End'}, {ar:'العودة',en:'Return'} ],
-  _players: new Map(), _io: null,
+  _players: new Map(), _io: null, _ro: null, _cache: new Map(),
 
   _candidates(ex) {
     const s = ex.animation && ex.animation.src;
     return s ? [s] : ['assets/animations/' + ex.id + '.webp', 'assets/animations/' + ex.id + '.png'];
+  },
+  _phaseLabel(p, i) {
+    const k = L.lang === 'en' ? 'en' : 'ar', n = p.frames || 4;
+    if (n === 4) return this.PHASES[i][k];
+    if (n === 2) return this.PHASES[i === 0 ? 0 : 2][k];
+    return String(i + 1);
   },
   /** Returns markup. Call ExAnim.hydrate(root) afterwards (auto via MutationObserver). */
   html(ex, { controls = false, height = 120 } = {}) {
     if (!ex || !ex.id) return `<div class="ex-anim-ph" style="height:${height}px">${this._placeholder('')}</div>`;
     const uid = 'ea_' + Math.random().toString(36).slice(2, 9);
     const ph = this.PHASES.map((p,i) => `<button type="button" class="ex-anim-dot" data-f="${i}" title="${L.lang==='en'?p.en:p.ar}"></button>`).join('');
-    return `<div class="ex-anim" id="${uid}" data-ex="${ex.id}" data-controls="${controls?1:0}" style="height:${height}px">
-      <div class="ex-anim-stage"></div>
-      ${controls ? `<div class="ex-anim-bar" onclick="event.stopPropagation()">
+    const core = `<div class="ex-anim" id="${uid}" data-ex="${ex.id}" data-controls="${controls?1:0}" style="height:${height}px">
+      <div class="ex-anim-stage"><canvas class="ex-anim-canvas"></canvas></div>
+      ${controls ? `<button type="button" class="ex-anim-zoom" data-act="zoom" aria-label="Zoom">⤢</button>
+      <div class="ex-anim-bar">
         <button type="button" class="ex-anim-btn" data-act="play" aria-label="Play/Pause">⏯</button>
         <button type="button" class="ex-anim-btn" data-act="replay" aria-label="Replay">↺</button>
         <button type="button" class="ex-anim-btn" data-act="slow" aria-label="Slow motion">🐢</button>
         <div class="ex-anim-phases">${ph}</div><span class="ex-anim-lbl"></span></div>` : ''}
     </div>`;
+    return controls ? `<div class="ex-anim-wrap">${core}<div class="ex-anim-strip"></div></div>` : core;
+  },
+  /** Same as html() but looks the exercise up by (Arabic/English) name; returns null when no match. */
+  htmlByName(name, opts) {
+    try {
+      const n = String(name || '').trim().toLowerCase(); if (!n) return null;
+      const ex = ExStore.all().find(e => (e.nameAr && e.nameAr.trim().toLowerCase() === n) || (e.nameEn && e.nameEn.trim().toLowerCase() === n));
+      return ex ? this.html(ex, opts) : null;
+    } catch (e) { return null; }
   },
   _placeholder(name) {
     return `<div class="ex-anim-fallback"><div style="font-size:30px">🏋️</div><div class="t-xs c-muted">${L.lang==='en'?'Animation coming soon':'الرسم المتحرك قيد الإعداد'}</div></div>`;
@@ -8633,48 +8664,113 @@ const ExAnim = {
       const ex = ExStore.getById(el.dataset.ex);
       this._players.set(el, { el, ex, frame: 0, fps: 2.2, slow: false, playing: false, wantPlay: true, loaded: false, timer: null });
       this._io.observe(el);
-      el.addEventListener('click', e => this._onClick(e, el));
+      (el.closest('.ex-anim-wrap') || el).addEventListener('click', e => this._onClick(e, el));
     });
+  },
+
+  /* ---- sprite loading (decoded once, shared, small LRU) ---- */
+  _getSprite(src) {
+    if (this._cache.has(src)) { const v = this._cache.get(src); this._cache.delete(src); this._cache.set(src, v); return v; }
+    const pr = new Promise(res => {
+      const img = new Image(); img.decoding = 'async';
+      img.onload = () => res({ img, nw: img.naturalWidth, nh: img.naturalHeight, boxes: {} });
+      img.onerror = () => res(null);
+      img.src = src;
+    });
+    this._cache.set(src, pr);
+    pr.then(v => { if (!v) this._cache.delete(src); });
+    while (this._cache.size > 24) this._cache.delete(this._cache.keys().next().value);
+    return pr;
+  },
+  /** Union bounding box (normalised 0..1, frame-local) of all non-white pixels, so the figure fills the stage. */
+  _bbox(sp, frames) {
+    if (sp.boxes[frames] !== undefined) return sp.boxes[frames];
+    let out = null;
+    try {
+      const cw = sp.nw / frames, ch = sp.nh, sc = Math.min(1, 360 / cw);
+      const aw = Math.max(8, Math.round(cw * sc)), ah = Math.max(8, Math.round(ch * sc)), W = aw * frames;
+      const c = document.createElement('canvas'); c.width = W; c.height = ah;
+      const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(sp.img, 0, 0, W, ah);
+      const d = g.getImageData(0, 0, W, ah).data, m = Math.max(1, Math.round(Math.min(aw, ah) * 0.015));
+      let x0 = aw, y0 = ah, x1 = -1, y1 = -1;
+      for (let f = 0; f < frames; f++) for (let y = m; y < ah - m; y++) for (let x = m; x < aw - m; x++) {
+        const k = (y * W + f * aw + x) * 4;
+        if (d[k + 3] < 24) continue;
+        if (d[k] > 236 && d[k + 1] > 236 && d[k + 2] > 236) continue;
+        if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+      }
+      if (x1 > x0 && y1 > y0) {
+        const pad = 0.06, nx0 = Math.max(0, x0 / aw - pad), ny0 = Math.max(0, y0 / ah - pad), nx1 = Math.min(1, (x1 + 1) / aw + pad), ny1 = Math.min(1, (y1 + 1) / ah + pad);
+        if (nx1 - nx0 > 0.12 && ny1 - ny0 > 0.12) out = { x: nx0, y: ny0, w: nx1 - nx0, h: ny1 - ny0 };
+      }
+    } catch (e) { out = null; }          // tainted canvas / no pixel access → full frame
+    return (sp.boxes[frames] = out);
   },
   _load(el, p) {
     p.loaded = true;
     if (!p.ex) return this._fail(el, p);
-    let cands = this._candidates(p.ex); let i = 0;
+    let cands = this._candidates(p.ex), i = 0;
     const tryNext = () => {
       if (i >= cands.length) return this._fail(el, p);
-      const img = new Image(); const src = cands[i++];
-      img.onload = () => {
-        const frames = FITAI_ANIM_FRAMES[p.ex.id] || (p.ex.animation && p.ex.animation.frames) || 4;
-        p.frames = frames; p.src = src; p.nw = img.naturalWidth; p.nh = img.naturalHeight;
-        const st = el.querySelector('.ex-anim-stage');
-        st.innerHTML = '';
-        const cell = document.createElement('div');           // aspect-preserving frame window (no stretching)
-        cell.style.cssText = 'position:absolute;background-repeat:no-repeat;background-image:url("' + src + '")';
-        st.appendChild(cell); p.cell = cell;
-        st.classList.add('ready'); this._show(p, 0); this._play(p);
-      };
-      img.onerror = tryNext; img.src = src;
+      const src = cands[i++];
+      this._getSprite(src).then(sp => sp ? this._ready(el, p, sp, src) : tryNext());
     };
     ExAnimDB.getURL(p.ex.id).then(u => { if (u) cands = [u].concat(cands); tryNext(); });
   },
+  _ready(el, p, sp, src) {
+    p.sp = sp; p.src = src;
+    p.frames = FITAI_ANIM_FRAMES[p.ex.id] || (p.ex.animation && p.ex.animation.frames) || 4;
+    p.box = this._bbox(sp, p.frames);
+    const st = el.querySelector('.ex-anim-stage'); st.classList.add('ready');
+    p.canvas = st.querySelector('canvas');
+    el.querySelectorAll('.ex-anim-dot').forEach((d, i) => { d.style.display = i < p.frames ? '' : 'none'; });
+    const wrap = el.closest('.ex-anim-wrap'); if (wrap) this._buildStrip(wrap, p);
+    if (window.ResizeObserver) {
+      if (!this._ro) this._ro = new ResizeObserver(es => es.forEach(en => { const q = this._players.get(en.target); if (q && q.sp) this._show(q, q.frame); }));
+      this._ro.observe(el);
+    }
+    this._show(p, 0); this._play(p);
+  },
+  _buildStrip(wrap, p) {
+    const strip = wrap.querySelector('.ex-anim-strip'); if (!strip || strip.dataset.built) return;
+    strip.dataset.built = '1'; strip.style.setProperty('--n', p.frames);
+    strip.innerHTML = Array.from({ length: p.frames }, (_, i) =>
+      `<button type="button" class="ex-anim-th" data-f="${i}"><canvas></canvas><span>${i + 1}. ${this._phaseLabel(p, i)}</span></button>`).join('');
+    p.thumbs = [...strip.querySelectorAll('.ex-anim-th')];
+    requestAnimationFrame(() => p.thumbs.forEach((b, i) => this._draw(b.querySelector('canvas'), p, i, { pad: 0.03 })));
+  },
   _fail(el, p) {            // professional placeholder + silent report to the trainer
-    el.querySelector('.ex-anim-stage').innerHTML = this._placeholder();
-    el.querySelectorAll('.ex-anim-bar').forEach(b => b.style.display = 'none');
+    const st = el.querySelector('.ex-anim-stage'); st.classList.add('failed'); st.innerHTML = this._placeholder();
+    el.querySelectorAll('.ex-anim-bar,.ex-anim-zoom').forEach(b => b.style.display = 'none');
+    const wrap = el.closest('.ex-anim-wrap'); if (wrap) wrap.querySelectorAll('.ex-anim-strip').forEach(b => b.style.display = 'none');
     if (p.ex) ExStore.reportMissing(p.ex.id);
+  },
+
+  /** Draw one frame at the device's real pixel density (no CSS up-scaling → sharp on retina phones). */
+  _draw(canvas, p, f, opts) {
+    const sp = p.sp; if (!canvas || !sp) return;
+    const cssW = canvas.clientWidth, cssH = canvas.clientHeight; if (!cssW || !cssH) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 3);
+    let W = Math.round(cssW * dpr), H = Math.round(cssH * dpr);
+    const k = Math.min(1, 2400 / Math.max(W, H)); W = Math.round(W * k); H = Math.round(H * k);
+    if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; }
+    const g = canvas.getContext('2d');
+    g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+    g.fillStyle = '#fff'; g.fillRect(0, 0, W, H);
+    const cw = sp.nw / p.frames, ch = sp.nh, b = p.box || { x: 0, y: 0, w: 1, h: 1 };
+    const sx = f * cw + b.x * cw, sy = b.y * ch, sw = b.w * cw, sh = b.h * ch;
+    const pad = opts && opts.pad != null ? opts.pad : 0.05;
+    const s = Math.min(W * (1 - 2 * pad) / sw, H * (1 - 2 * pad) / sh), dw = sw * s, dh = sh * s;
+    g.drawImage(sp.img, sx, sy, sw, sh, (W - dw) / 2, (H - dh) / 2, dw, dh);
   },
   _show(p, f) {
     p.frame = (f + p.frames) % p.frames;
-    const st = p.el.querySelector('.ex-anim-stage');
-    if (p.cell) {
-      const cw = st.clientWidth, ch = st.clientHeight, cellW = p.nw / p.frames, cellH = p.nh;
-      if (cw && ch) {
-        const s = Math.min(cw / cellW, ch / cellH), w = cellW * s, h = cellH * s;
-        Object.assign(p.cell.style, { width: w + 'px', height: h + 'px', left: ((cw - w) / 2) + 'px', top: ((ch - h) / 2) + 'px',
-          backgroundSize: (p.nw * s) + 'px ' + h + 'px', backgroundPosition: (-p.frame * w) + 'px 0' });
-      }
-    }
+    this._draw(p.canvas, p, p.frame);
+    const txt = (p.frame + 1) + '/' + p.frames + ' · ' + this._phaseLabel(p, p.frame);
+    if (p.zoom) { this._draw(p.zoom.canvas, p, p.frame, { pad: 0.02 }); p.zoom.lbl.textContent = txt; }
     p.el.querySelectorAll('.ex-anim-dot').forEach((d, i) => d.classList.toggle('on', i === p.frame));
-    const lbl = p.el.querySelector('.ex-anim-lbl'); if (lbl && this.PHASES[p.frame]) lbl.textContent = L.lang==='en' ? this.PHASES[p.frame].en : this.PHASES[p.frame].ar;
+    (p.thumbs || []).forEach((b, i) => b.classList.toggle('on', i === p.frame));
+    const lbl = p.el.querySelector('.ex-anim-lbl'); if (lbl) lbl.textContent = txt;
   },
   _play(p) {
     if (p.timer || !p.src) return; p.playing = true; p.wantPlay = true;
@@ -8682,17 +8778,31 @@ const ExAnim = {
     p.timer = setTimeout(tick, 1000 / (p.fps * (p.slow ? 0.4 : 1)));
   },
   _pause(p) { clearTimeout(p.timer); p.timer = null; p.playing = false; },
+  _zoom(p) {
+    if (p.zoom) return;
+    const ov = document.createElement('div'); ov.className = 'ex-zoom';
+    ov.innerHTML = '<button type="button" class="ex-zoom-x" aria-label="Close">✕</button><canvas></canvas><div class="ex-zoom-lbl"></div>';
+    document.body.appendChild(ov);
+    const ro = window.ResizeObserver ? new ResizeObserver(() => p.sp && this._show(p, p.frame)) : null;
+    const esc = e => { if (e.key === 'Escape') close(); };
+    const close = () => { if (!p.zoom) return; document.removeEventListener('keydown', esc); ro && ro.disconnect(); ov.remove(); p.zoom = null; };
+    ov.addEventListener('click', close); document.addEventListener('keydown', esc);
+    p.zoom = { ov, canvas: ov.querySelector('canvas'), lbl: ov.querySelector('.ex-zoom-lbl'), close };
+    ro && ro.observe(ov);
+    requestAnimationFrame(() => this._show(p, p.frame));
+  },
   _onClick(e, el) {
     const p = this._players.get(el); if (!p || !p.src) return;
     const btn = e.target.closest('[data-act],[data-f]'); if (!btn) return;
     e.stopPropagation();
     if (btn.dataset.f != null) { this._pause(p); p.wantPlay = false; this._show(p, +btn.dataset.f); return; }
+    if (btn.dataset.act === 'zoom') { this._zoom(p); return; }
     if (btn.dataset.act === 'play') { p.playing ? (this._pause(p), p.wantPlay = false) : this._play(p); }
     if (btn.dataset.act === 'replay') { this._pause(p); this._show(p, 0); this._play(p); }
     if (btn.dataset.act === 'slow') { p.slow = !p.slow; btn.classList.toggle('on', p.slow); this._pause(p); this._play(p); }
   },
   /** Clean up players whose elements left the DOM (prevents timer leaks on mobile). */
-  gc() { this._players.forEach((p, el) => { if (!document.body.contains(el)) { this._pause(p); this._io && this._io.unobserve(el); this._players.delete(el); } }); },
+  gc() { this._players.forEach((p, el) => { if (!document.body.contains(el)) { this._pause(p); if (p.zoom) p.zoom.close(); this._io && this._io.unobserve(el); this._ro && this._ro.unobserve(el); this._players.delete(el); } }); },
 };
 (function () {
   const start = () => { try { new MutationObserver(() => { ExAnim.hydrate(); if (ExAnim._players.size > 60) ExAnim.gc(); }).observe(document.body, { childList: true, subtree: true }); ExAnim.hydrate(); } catch (e) {} };
