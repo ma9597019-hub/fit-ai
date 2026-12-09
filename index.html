@@ -2377,6 +2377,42 @@ ul { list-style: none; }
 .ex-zoom-x{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));inset-inline-end:14px;width:40px;height:40px;border-radius:12px;background:rgba(255,255,255,.12);color:#fff;font-size:18px;border:1px solid rgba(255,255,255,.2);cursor:pointer}
 .ex-zoom-lbl{position:absolute;bottom:calc(22px + env(safe-area-inset-bottom,0px));left:0;right:0;text-align:center;color:#fff;font-weight:700;font-size:14px}
 
+
+/* ---- Professional exercise grid / cards ---- */
+#coach-ex-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px;align-items:start}
+#coach-ex-grid>.card{margin-bottom:0 !important;display:flex;flex-direction:column;transition:transform .18s,border-color .18s,box-shadow .18s}
+#coach-ex-grid>.card:hover{transform:translateY(-2px);border-color:var(--border-active);box-shadow:0 10px 28px rgba(0,0,0,.35)}
+#coach-ex-grid>.card .ex-anim,#lib-grid .ex-anim{border:0;border-radius:0;height:100% !important}
+#coach-ex-grid>.card .ex-anim-stage.ready,#lib-grid .ex-anim-stage.ready{background:#fff}
+#coach-ex-grid .card-body .btn{flex:1 1 auto;justify-content:center}
+#lib-grid .ex-card-visual{border-bottom:1px solid var(--border)}
+.icon-14{width:14px;height:14px;flex:none}
+#coach-ex-grid .card-body .btn{gap:6px}
+
+/* ---- Step-by-step explanation ---- */
+.ex-steps{display:flex;flex-direction:column;gap:10px;margin-top:2px}
+.ex-steps-h{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-weight:800;font-size:15px;color:var(--text-primary)}
+.ex-steps-sub{font-size:11px;font-weight:500;color:var(--text-muted)}
+.ex-steps-list{display:flex;flex-direction:column;gap:8px;list-style:none;margin:0;padding:0}
+.ex-step{display:flex;align-items:flex-start;gap:12px;width:100%;text-align:start;padding:12px;border-radius:12px;background:var(--bg-card);border:1px solid var(--border);color:var(--text-secondary);cursor:pointer;transition:border-color .2s,background .2s,color .2s}
+.ex-step-n{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:800;background:var(--bg-elevated);color:var(--text-secondary);border:1px solid var(--border);transition:all .2s}
+.ex-step-t{flex:1;font-size:14px;line-height:1.65}
+.ex-step.on{border-color:var(--primary);background:linear-gradient(90deg,var(--primary-glow),transparent);color:var(--text-primary)}
+.ex-step.on .ex-step-n{background:var(--primary);color:#000;border-color:var(--primary);box-shadow:0 0 10px var(--primary-glow)}
+.ex-note{font-size:12px;color:var(--text-secondary);background:var(--bg-card);border:1px dashed var(--border);border-radius:10px;padding:9px 11px;line-height:1.7}
+.ex-anim-bar{flex-wrap:wrap}
+@media(max-width:480px){.ex-anim-lbl{display:none}}
+
+/* ---- Video / animation switch ---- */
+.ex-media-tabs{display:flex;gap:6px;padding:10px 12px 0}
+.ex-media-tab{flex:1;padding:9px 10px;border-radius:10px;font-size:13px;font-weight:700;color:var(--text-secondary);background:var(--bg-card);border:1px solid var(--border);cursor:pointer;transition:all .15s}
+.ex-media-tab.on{color:#000;background:var(--primary);border-color:var(--primary)}
+.ex-media-video{padding:10px 12px 0}
+.ex-media-video video{width:100%;max-height:62vh;border-radius:12px;background:#000;display:block;aspect-ratio:16/9;object-fit:contain}
+.ex-media.mode-anim .ex-media-video{display:none}
+.ex-media.mode-video .ex-anim,.ex-media.mode-video .ex-anim-strip{display:none}
+.ex-media.mode-video .ex-anim-wrap{gap:0}
+.ex-anim-wrap{max-width:560px;margin-inline:auto;width:100%}
 </style>
 </head>
 
@@ -5552,7 +5588,7 @@ const Workout = {
         </div>
       </div>
 
-      <!-- Step-by-step Instructions -->
+      ${/ex-anim-wrap/.test(illustration) ? '' : `<!-- Step-by-step Instructions -->
       <div style="margin-bottom:var(--space-4)">
         <div class="form-label" style="margin-bottom:var(--space-2)">خطوات الأداء الصحيح</div>
         ${instructions.map((step, i) => `
@@ -5560,7 +5596,7 @@ const Workout = {
             <div class="step-num-circle">${i + 1}</div>
             <div class="t-sm">${step}</div>
           </div>`).join('')}
-      </div>
+      </div>`}
 
       <button class="btn btn-primary btn-block btn-lg" onclick="WorkoutSession.startSingle(${JSON.stringify(ex).replace(/"/g, '&quot;')});Modal.closeAll()">
         ▶ ابدأ هذا التمرين
@@ -7489,8 +7525,8 @@ const CoachExercises = {
 
     return `<div class="card" style="margin-bottom:var(--space-3)">
       <!-- Animation Preview -->
-      <div style="height:140px;background:var(--bg-elevated);display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;border-radius:var(--r-xl) var(--r-xl) 0 0">
-        <div style="position:absolute;inset:0">${ExAnim.html(ex,{height:140})}</div>
+      <div style="aspect-ratio:4/3;background:var(--bg-elevated);display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;border-radius:var(--r-xl) var(--r-xl) 0 0">
+        <div style="position:absolute;inset:0">${ExAnim.html(ex,{fill:true})}</div>
         ${(DB.get('ex_missing_assets')||{})[ex.id] ? `<div class="badge" style="position:absolute;bottom:8px;left:8px;font-size:9px;background:var(--amber);color:#000">⚠️ ينقص ملف الرسم</div>` : ''}
         <!-- Status badges -->
         <div style="position:absolute;top:8px;right:8px;display:flex;gap:4px;flex-direction:column;align-items:flex-end">
@@ -7547,10 +7583,13 @@ const CoachExercises = {
       <!-- Trainer sees both animation AND video (even draft) -->
       <div style="background:var(--bg-elevated);border-radius:var(--r-lg);overflow:hidden;margin-bottom:var(--space-4)">
         <div style="padding:var(--space-3)">${ExAnim.html(ex,{controls:true})}</div>
-        ${ex.movement ? `<div class="t-sm c-muted" style="padding:0 var(--space-3) var(--space-3);line-height:1.6" dir="ltr">${ex.movement}</div>` : ''}
+        ${false ? `<div class="t-sm c-muted" style="padding:0 var(--space-3) var(--space-3);line-height:1.6" dir="ltr">${ex.movement}</div>` : ''}
         <div style="padding:var(--space-3);border-top:1px solid var(--border);display:flex;flex-direction:column;gap:var(--space-2)">
           <label class="form-label">الاسم بالعربية</label>
           <div style="display:flex;gap:var(--space-2)"><input class="form-input" id="ex-edit-ar" value="${(ex.nameAr||'').replace(/"/g,'&quot;')}" placeholder="مثال: بنش بريس بالبار"><button class="btn btn-sm btn-primary" onclick="CoachExercises.saveNameAr('${exId}')">حفظ</button></div>
+          <label class="form-label">📝 خطوات الشرح (خطوة في كل سطر — يُفضّل بالعربي)</label>
+          <textarea class="form-input form-textarea" id="ex-edit-steps" dir="auto" rows="5" style="line-height:1.7">${ExSteps.esc(ExSteps.parse(ex).join('\n'))}</textarea>
+          <button class="btn btn-sm btn-primary" onclick="CoachExercises.saveSteps('${exId}')">حفظ الخطوات</button>
           <label class="form-label">🎞️ رفع صورة الرسم (4 إطارات في صف واحد)</label>
           <input type="file" class="form-input" accept="image/png,image/webp,image/jpeg" onchange="CoachExercises.pickAnimation('${exId}', this)">
         </div>
@@ -7571,7 +7610,7 @@ const CoachExercises = {
         }
       </div>
       <!-- Instructions -->
-      ${ex.instructions && ex.instructions.length ? `
+      ${false ? `
       <div style="margin-bottom:var(--space-4)">
         <div class="form-label" style="margin-bottom:var(--space-2)">طريقة الأداء</div>
         <ol style="padding-right:var(--space-5);display:flex;flex-direction:column;gap:var(--space-2)">
@@ -7950,6 +7989,12 @@ const CoachExercises = {
     const v = (document.getElementById('ex-edit-ar') || {}).value || '';
     ExStore.update(exId, { nameAr: v.trim() });
     Toast.success('تم حفظ الاسم ✓'); this.render(); this.preview(exId);
+  },
+  saveSteps(exId) {
+    if (!ExStore.isTrainer()) return;
+    const steps = String((document.getElementById('ex-edit-steps') || {}).value || '').split('\n').map(x => x.trim()).filter(Boolean).slice(0, 8);
+    ExStore.update(exId, { instructions: steps });
+    Toast.success('تم حفظ الخطوات ✓'); this.render(); this.preview(exId);
   },
   async pickAnimation(exId, inp) {
     if (!ExStore.isTrainer()) return;
@@ -8612,6 +8657,36 @@ const ExAnimDB = {
 /* Per-exercise frame counts for animation sprites that don't have 4 frames (generated from the PDF extraction). */
 const FITAI_ANIM_FRAMES = {"ex271": 4, "ex272": 4, "ex273": 4, "ex274": 2, "ex275": 4, "ex276": 4, "ex277": 4, "ex278": 4, "ex279": 2, "ex280": 4, "ex281": 2, "ex282": 4, "ex283": 4, "ex284": 4, "ex285": 4, "ex286": 4, "ex287": 4, "ex288": 4, "ex289": 4, "ex290": 4, "ex291": 4, "ex292": 4, "ex293": 4, "ex294": 4, "ex295": 6, "ex296": 4, "ex297": 4, "ex298": 4, "ex299": 2, "ex300": 4, "ex241": 4, "ex242": 4, "ex243": 4, "ex244": 4, "ex245": 4, "ex246": 4, "ex247": 4, "ex248": 4, "ex249": 2, "ex250": 3, "ex251": 4, "ex252": 4, "ex253": 4, "ex254": 6, "ex255": 4, "ex256": 6, "ex257": 4, "ex258": 4, "ex259": 6, "ex260": 4, "ex261": 4, "ex262": 4, "ex263": 4, "ex264": 4, "ex265": 4, "ex266": 4, "ex267": 4, "ex268": 4, "ex269": 4, "ex270": 4, "ex211": 4, "ex212": 4, "ex213": 4, "ex214": 4, "ex215": 3, "ex216": 2, "ex217": 4, "ex218": 3, "ex219": 3, "ex220": 3, "ex221": 3, "ex222": 3, "ex223": 3, "ex224": 4, "ex225": 4, "ex226": 4, "ex227": 4, "ex228": 4, "ex229": 4, "ex230": 4, "ex231": 1, "ex232": 4, "ex233": 4, "ex234": 4, "ex235": 4, "ex236": 4, "ex237": 3, "ex238": 2, "ex239": 3, "ex240": 4, "ex181": 4, "ex182": 4, "ex183": 4, "ex184": 4, "ex185": 4, "ex186": 3, "ex187": 4, "ex188": 2, "ex189": 2, "ex190": 2, "ex191": 2, "ex192": 4, "ex193": 2, "ex194": 2, "ex195": 2, "ex196": 2, "ex197": 2, "ex198": 2, "ex199": 3, "ex200": 2, "ex201": 3, "ex202": 2, "ex203": 2, "ex204": 4, "ex205": 2, "ex206": 2, "ex207": 2, "ex208": 2, "ex209": 2, "ex210": 2, "ex151": 4, "ex152": 4, "ex153": 4, "ex154": 4, "ex155": 4, "ex156": 4, "ex157": 4, "ex158": 4, "ex159": 4, "ex160": 4, "ex161": 4, "ex162": 4, "ex163": 4, "ex164": 4, "ex165": 4, "ex166": 4, "ex167": 4, "ex168": 4, "ex169": 4, "ex170": 4, "ex171": 4, "ex172": 4, "ex173": 4, "ex174": 4, "ex175": 4, "ex176": 4, "ex177": 4, "ex178": 4, "ex179": 4, "ex180": 4, "ex121": 4, "ex122": 4, "ex123": 4, "ex124": 4, "ex125": 4, "ex126": 6, "ex127": 4, "ex128": 4, "ex129": 4, "ex130": 2, "ex131": 4, "ex132": 4, "ex133": 4, "ex134": 4, "ex135": 4, "ex136": 4, "ex137": 4, "ex138": 4, "ex139": 4, "ex140": 4, "ex141": 4, "ex142": 4, "ex143": 4, "ex144": 4, "ex145": 4, "ex146": 4, "ex147": 4, "ex148": 4, "ex149": 4, "ex150": 4, "ex091": 4, "ex092": 4, "ex093": 4, "ex094": 4, "ex095": 4, "ex096": 4, "ex097": 4, "ex098": 4, "ex099": 4, "ex100": 4, "ex101": 4, "ex102": 4, "ex103": 4, "ex104": 4, "ex105": 4, "ex106": 4, "ex107": 4, "ex108": 6, "ex109": 4, "ex110": 4, "ex111": 4, "ex112": 4, "ex113": 4, "ex114": 4, "ex115": 4, "ex116": 6, "ex117": 2, "ex118": 4, "ex119": 3, "ex120": 4, "ex061": 4, "ex062": 4, "ex063": 4, "ex064": 4, "ex065": 4, "ex066": 4, "ex067": 3, "ex068": 6, "ex069": 3, "ex070": 4, "ex071": 4, "ex072": 3, "ex073": 4, "ex074": 4, "ex075": 4, "ex076": 5, "ex077": 4, "ex078": 4, "ex079": 4, "ex080": 4, "ex081": 2, "ex082": 4, "ex083": 5, "ex084": 4, "ex085": 4, "ex086": 4, "ex087": 4, "ex088": 4, "ex089": 4, "ex090": 4, "ex031": 4, "ex032": 4, "ex033": 4, "ex034": 4, "ex035": 4, "ex036": 4, "ex037": 4, "ex038": 4, "ex039": 4, "ex040": 4, "ex041": 4, "ex042": 4, "ex043": 4, "ex044": 4, "ex045": 4, "ex046": 4, "ex047": 4, "ex048": 4, "ex049": 4, "ex050": 2, "ex051": 4, "ex052": 2, "ex053": 4, "ex054": 4, "ex055": 4, "ex056": 2, "ex057": 2, "ex058": 2, "ex059": 4, "ex060": 4, "ex001": 4, "ex002": 4, "ex003": 4, "ex004": 4, "ex005": 4, "ex006": 4, "ex007": 4, "ex008": 4, "ex009": 4, "ex010": 4, "ex011": 4, "ex012": 2, "ex013": 2, "ex014": 4, "ex015": 4, "ex016": 4, "ex017": 4, "ex018": 4, "ex019": 4, "ex020": 4, "ex021": 4, "ex022": 4, "ex023": 3, "ex024": 2, "ex025": 4, "ex026": 4, "ex027": 4, "ex028": 4, "ex029": 4, "ex030": 2};
 
+const ExSteps = {
+  esc(t) { return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); },
+  dir(t) { return /[\u0600-\u06FF]/.test(t) ? 'rtl' : 'ltr'; },
+  /** Break a one-sentence description into clear sequential steps (trainer-written steps win). */
+  split(t) {
+    t = String(t || '').trim(); if (!t) return [];
+    return t.replace(/\.\s*$/, '').split(/;\s*|,\s*then\s+|\.\s+(?=[A-Z])|\s+then\s+/i).map(x => x.trim()).filter(Boolean)
+      .map(x => x.charAt(0).toUpperCase() + x.slice(1) + (/[.!؟]$/.test(x) ? '' : '.'));
+  },
+  parse(ex) {
+    let arr = Array.isArray(ex.instructions) ? ex.instructions.map(x => String(x).trim()).filter(Boolean) : [];
+    if (arr.length <= 1) arr = this.split(arr[0] || ex.movement);
+    return arr.slice(0, 8);
+  },
+  html(ex) {
+    const st = this.parse(ex); if (!st.length) return '';
+    const noBreath = ['cardio', 'stretching'].includes(ex.cat);
+    const notes = [];
+    if (ex.startPosition) notes.push('🧍 وضع البداية: ' + this.esc(ex.startPosition));
+    if (ex.breathing) notes.push('🫁 التنفس: ' + this.esc(ex.breathing));
+    else if (!noBreath) notes.push('🫁 التنفس: ازفر أثناء مجهود الحركة وخذ شهيقًا أثناء الرجوع.');
+    notes.push('⚠️ لو حسّيت بألم حاد في المفصل وقّف التمرين.');
+    return `<div class="ex-steps">
+      <div class="ex-steps-h"><span>خطوات الأداء</span><span class="ex-steps-sub">اضغط على أي خطوة لتشاهدها في الرسم</span></div>
+      <ol class="ex-steps-list">${st.map((t, i) => `<li><button type="button" class="ex-step${i === 0 ? ' on' : ''}" data-s="${i}" dir="${this.dir(t)}"><span class="ex-step-n">${i + 1}</span><span class="ex-step-t">${this.esc(t)}</span></button></li>`).join('')}</ol>
+      <div class="ex-note">${notes.join('<br>')}</div>
+    </div>`;
+  },
+};
+
 const ExAnim = {
   PHASES: [ {ar:'البداية',en:'Start'}, {ar:'منتصف الحركة',en:'Mid'}, {ar:'النهاية',en:'End'}, {ar:'العودة',en:'Return'} ],
   _players: new Map(), _io: null, _ro: null, _cache: new Map(),
@@ -8627,20 +8702,22 @@ const ExAnim = {
     return String(i + 1);
   },
   /** Returns markup. Call ExAnim.hydrate(root) afterwards (auto via MutationObserver). */
-  html(ex, { controls = false, height = 120 } = {}) {
+  html(ex, { controls = false, height = 120, fill = false } = {}) {
     if (!ex || !ex.id) return `<div class="ex-anim-ph" style="height:${height}px">${this._placeholder('')}</div>`;
     const uid = 'ea_' + Math.random().toString(36).slice(2, 9);
     const ph = this.PHASES.map((p,i) => `<button type="button" class="ex-anim-dot" data-f="${i}" title="${L.lang==='en'?p.en:p.ar}"></button>`).join('');
-    const core = `<div class="ex-anim" id="${uid}" data-ex="${ex.id}" data-controls="${controls?1:0}" style="height:${height}px">
+    const core = `<div class="ex-anim" id="${uid}" data-ex="${ex.id}" data-controls="${controls?1:0}" data-fill="${fill?1:0}" style="height:${fill?'100%':height+'px'}">
       <div class="ex-anim-stage"><canvas class="ex-anim-canvas"></canvas></div>
       ${controls ? `<button type="button" class="ex-anim-zoom" data-act="zoom" aria-label="Zoom">⤢</button>
       <div class="ex-anim-bar">
+        <button type="button" class="ex-anim-btn" data-act="prev" aria-label="Previous step">⏮</button>
         <button type="button" class="ex-anim-btn" data-act="play" aria-label="Play/Pause">⏯</button>
+        <button type="button" class="ex-anim-btn" data-act="next" aria-label="Next step">⏭</button>
         <button type="button" class="ex-anim-btn" data-act="replay" aria-label="Replay">↺</button>
         <button type="button" class="ex-anim-btn" data-act="slow" aria-label="Slow motion">🐢</button>
         <div class="ex-anim-phases">${ph}</div><span class="ex-anim-lbl"></span></div>` : ''}
     </div>`;
-    return controls ? `<div class="ex-anim-wrap">${core}<div class="ex-anim-strip"></div></div>` : core;
+    return controls ? `<div class="ex-anim-wrap">${core}<div class="ex-anim-strip"></div>${ExSteps.html(ex)}</div>` : core;
   },
   /** Same as html() but looks the exercise up by (Arabic/English) name; returns null when no match. */
   htmlByName(name, opts) {
@@ -8759,7 +8836,7 @@ const ExAnim = {
     g.fillStyle = '#fff'; g.fillRect(0, 0, W, H);
     const cw = sp.nw / p.frames, ch = sp.nh, b = p.box || { x: 0, y: 0, w: 1, h: 1 };
     const sx = f * cw + b.x * cw, sy = b.y * ch, sw = b.w * cw, sh = b.h * ch;
-    const pad = opts && opts.pad != null ? opts.pad : 0.05;
+    const pad = opts && opts.pad != null ? opts.pad : (canvas.closest && canvas.closest('.ex-anim[data-controls="0"]') ? 0.02 : 0.05);
     const s = Math.min(W * (1 - 2 * pad) / sw, H * (1 - 2 * pad) / sh), dw = sw * s, dh = sh * s;
     g.drawImage(sp.img, sx, sy, sw, sh, (W - dw) / 2, (H - dh) / 2, dw, dh);
   },
@@ -8770,6 +8847,8 @@ const ExAnim = {
     if (p.zoom) { this._draw(p.zoom.canvas, p, p.frame, { pad: 0.02 }); p.zoom.lbl.textContent = txt; }
     p.el.querySelectorAll('.ex-anim-dot').forEach((d, i) => d.classList.toggle('on', i === p.frame));
     (p.thumbs || []).forEach((b, i) => b.classList.toggle('on', i === p.frame));
+    const wr = p.el.closest('.ex-anim-wrap'), sb = wr ? wr.querySelectorAll('.ex-step') : [];
+    if (sb.length) { const si = Math.min(sb.length - 1, Math.floor(p.frame * sb.length / p.frames)); sb.forEach((b, i) => b.classList.toggle('on', i === si)); }
     const lbl = p.el.querySelector('.ex-anim-lbl'); if (lbl) lbl.textContent = txt;
   },
   _play(p) {
@@ -8792,9 +8871,19 @@ const ExAnim = {
     requestAnimationFrame(() => this._show(p, p.frame));
   },
   _onClick(e, el) {
-    const p = this._players.get(el); if (!p || !p.src) return;
-    const btn = e.target.closest('[data-act],[data-f]'); if (!btn) return;
+    const p = this._players.get(el); if (!p) return;
+    const btn = e.target.closest('[data-act],[data-f],[data-s]'); if (!btn) return;
     e.stopPropagation();
+    const mbox = el.closest('.ex-media');
+    if (btn.dataset.s != null && mbox && mbox.classList.contains('mode-video')) { ExLibrary._setMedia(mbox, 'anim'); return; }
+    if (btn.dataset.s != null) {                                   // step → matching animation frame
+      const wr = el.closest('.ex-anim-wrap'), sb = wr ? wr.querySelectorAll('.ex-step') : [];
+      if (!p.src) { sb.forEach((b, i) => b.classList.toggle('on', i === +btn.dataset.s)); return; }
+      this._pause(p); p.wantPlay = false;
+      this._show(p, Math.min(p.frames - 1, Math.ceil(+btn.dataset.s * p.frames / (sb.length || 1)))); return;
+    }
+    if (!p.src) return;
+    if (btn.dataset.act === 'prev' || btn.dataset.act === 'next') { this._pause(p); p.wantPlay = false; this._show(p, p.frame + (btn.dataset.act === 'next' ? 1 : -1)); return; }
     if (btn.dataset.f != null) { this._pause(p); p.wantPlay = false; this._show(p, +btn.dataset.f); return; }
     if (btn.dataset.act === 'zoom') { this._zoom(p); return; }
     if (btn.dataset.act === 'play') { p.playing ? (this._pause(p), p.wantPlay = false) : this._play(p); }
@@ -9026,8 +9115,8 @@ const ExLibrary = {
     const hasPublishedVideo = videoData && videoData.status === 'published' && videoData.url;
 
     return `<div class="ex-library-card" onclick="ExLibrary.showTraineeDetail(${JSON.stringify(ex).replace(/"/g,'&quot;')},'${coachId}')">
-      <div class="ex-card-visual" style="height:120px;background:var(--bg-elevated);display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden">
-        <div style="position:absolute;inset:0">${ExAnim.html(ex,{height:120})}</div>
+      <div class="ex-card-visual" style="aspect-ratio:4/3;background:var(--bg-elevated);display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden">
+        <div style="position:absolute;inset:0">${ExAnim.html(ex,{fill:true})}</div>
         ${hasPublishedVideo ? `<div style="position:absolute;top:6px;right:6px;background:var(--red);color:#fff;border-radius:4px;padding:2px 6px;font-size:10px;font-weight:700">📹 فيديو</div>` : ''}
       </div>
       <div class="card-info">
@@ -9054,6 +9143,12 @@ const ExLibrary = {
     }
   },
 
+  _setMedia(box, mode) {
+    if (!box) return;
+    box.classList.toggle('mode-video', mode === 'video'); box.classList.toggle('mode-anim', mode !== 'video');
+    box.querySelectorAll('.ex-media-tab').forEach(b => b.classList.toggle('on', b.dataset.m === mode));
+    if (mode !== 'video') box.querySelectorAll('video').forEach(v => { try { v.pause(); } catch (e) {} });
+  },
   showTraineeDetail(ex, coachId) {
     const illusType = ExerciseIllustrations.getType(ex.name || ex.nameAr || '');
     const hasIllus = typeof ExerciseIllustrations[illusType] === 'function';
@@ -9068,15 +9163,16 @@ const ExLibrary = {
         </div>
         <button class="modal-close" onclick="Modal.closeAll()">✕</button>
       </div>
-      <!-- Animation / Video display: published video + animation are BOTH always shown -->
-      <div style="background:var(--bg-elevated);border-radius:var(--r-lg);overflow:hidden;margin-bottom:var(--space-4)">
+      <!-- Media: real video is the default when published; the trainee can switch to the animation -->
+      <div class="ex-media ${hasPublishedVideo ? 'mode-video' : 'mode-anim'}" style="background:var(--bg-elevated);border-radius:var(--r-lg);overflow:hidden;margin-bottom:var(--space-4)">
         ${hasPublishedVideo ? `
-          <div id="ex-video-container" style="aspect-ratio:16/9">
-            <video src="${videoData.url}" controls playsinline preload="metadata" style="width:100%;height:100%;object-fit:cover">
-              متصفحك لا يدعم الفيديو
-            </video>
+          <div class="ex-media-tabs">
+            <button type="button" class="ex-media-tab on" data-m="video" onclick="ExLibrary._setMedia(this.closest('.ex-media'),'video')">📹 فيديو حقيقي</button>
+            <button type="button" class="ex-media-tab" data-m="anim" onclick="ExLibrary._setMedia(this.closest('.ex-media'),'anim')">🎬 رسم متحرك</button>
           </div>
-          <div class="t-label c-primary" style="padding:var(--space-2) var(--space-3) 0">📹 فيديو حقيقي &nbsp;·&nbsp; 🎬 رسم متحرك</div>` : ''}
+          <div class="ex-media-video">
+            <video src="${videoData.url}" controls playsinline preload="metadata">متصفحك لا يدعم الفيديو</video>
+          </div>` : ''}
         <div style="padding:var(--space-3)">${ExAnim.html(ex,{controls:true})}</div>
       </div>
       <!-- Stats -->
@@ -9095,7 +9191,7 @@ const ExLibrary = {
         </div>
       </div>` : ''}
       <!-- Instructions -->
-      ${ex.instructions && ex.instructions.length ? `
+      ${false ? `
       <div style="margin-bottom:var(--space-4)">
         <div class="form-label" style="margin-bottom:var(--space-2)">طريقة الأداء</div>
         <ol style="padding-right:var(--space-5);display:flex;flex-direction:column;gap:var(--space-2)">
