@@ -1,0 +1,231 @@
+{
+ "ex007": [
+  "auto-split, verify frame count/order"
+ ],
+ "ex008": [
+  "auto-split, verify frame count/order"
+ ],
+ "ex009": [
+  "auto-split, verify frame count/order"
+ ],
+ "ex010": [
+  "auto-split, verify frame count/order"
+ ],
+ "ex014": [
+  "auto-split, verify frame count/order"
+ ],
+ "ex015": [
+  "auto-split, verify frame count/order"
+ ],
+ "ex020": [
+  "auto-split, verify frame count/order"
+ ],
+ "ex023": [
+  "auto-split, verify frame count/order"
+ ],
+ "ex025": [
+  "auto-split, verify frame count/order"
+ ],
+ "ex026": [
+  "auto-split, verify frame count/order"
+ ],
+ "ex028": [
+  "auto-split, verify frame count/order"
+ ],
+ "ex029": [
+  "auto-split, verify frame count/order"
+ ],
+ "ex031": [
+  "auto-split, verify frame count/order"
+ ],
+ "ex032": [
+  "auto-split, verify frame count/order"
+ ],
+ "ex033": [
+  "auto-split, verify frame count/order"
+ ],
+ "ex034": [
+  "auto-split, verify frame count/order"
+ ],
+ "ex035": [
+  "auto-split, verify frame count/order"
+ ],
+ "ex037": [
+  "auto-split, verify frame count/order"
+ ],
+ "ex063": [
+  "auto-split, verify frame count/order"
+ ],
+ "ex066": [
+  "auto-split, verify frame count/order"
+ ],
+ "ex067": [
+  "auto-split, verify frame count/order"
+ ],
+ "ex068": [
+  "auto-split, verify frame count/order"
+ ],
+ "ex069": [
+  "auto-split, verify frame count/order"
+ ],
+ "ex070": [
+  "auto-split, verify frame count/order"
+ ],
+ "ex072": [
+  "auto-split, verify frame count/order"
+ ],
+ "ex077": [
+  "auto-split, verify frame count/order"
+ ],
+ "ex085": [
+  "auto-split, verify frame count/order"
+ ],
+ "ex086": [
+  "auto-split, verify frame count/order"
+ ],
+ "ex088": [
+  "auto-split, verify frame count/order"
+ ],
+ "ex090": [
+  "auto-split, verify frame count/order"
+ ],
+ "ex091": [
+  "auto-split, verify frame count/order"
+ ],
+ "ex092": [
+  "auto-split, verify frame count/order"
+ ],
+ "ex095": [
+  "auto-split, verify frame count/order"
+ ],
+ "ex113": [
+  "auto-split, verify frame count/order"
+ ],
+ "ex114": [
+  "auto-split, verify frame count/order"
+ ],
+ "ex123": [
+  "auto-split, verify frame count/order"
+ ],
+ "ex126": [
+  "auto-split, verify frame count/order"
+ ],
+ "ex128": [
+  "auto-split, verify frame count/order"
+ ],
+ "ex129": [
+  "auto-split, verify frame count/order"
+ ],
+ "ex131": [
+  "auto-split, verify frame count/order"
+ ],
+ "ex132": [
+  "auto-split, verify frame count/order"
+ ],
+ "ex159": [
+  "auto-split, verify frame count/order"
+ ],
+ "ex169": [
+  "auto-split, verify frame count/order"
+ ],
+ "ex171": [
+  "auto-split, verify frame count/order"
+ ],
+ "ex172": [
+  "auto-split, verify frame count/order"
+ ],
+ "ex173": [
+  "auto-split, verify frame count/order"
+ ],
+ "ex183": [
+  "frames look too small (probably a 2x2 panel not split)"
+ ],
+ "ex204": [
+  "auto-split, verify frame count/order"
+ ],
+ "ex212": [
+  "auto-split, verify frame count/order"
+ ],
+ "ex216": [
+  "auto-split, verify frame count/order"
+ ],
+ "ex217": [
+  "auto-split, verify frame count/order"
+ ],
+ "ex218": [
+  "auto-split, verify frame count/order"
+ ],
+ "ex221": [
+  "auto-split, verify frame count/order"
+ ],
+ "ex224": [
+  "auto-split, verify frame count/order"
+ ],
+ "ex225": [
+  "auto-split, verify frame count/order"
+ ],
+ "ex226": [
+  "auto-split, verify frame count/order"
+ ],
+ "ex227": [
+  "auto-split, verify frame count/order"
+ ],
+ "ex228": [
+  "auto-split, verify frame count/order"
+ ],
+ "ex229": [
+  "auto-split, verify frame count/order"
+ ],
+ "ex230": [
+  "auto-split, verify frame count/order"
+ ],
+ "ex231": [
+  "single frame (could not split)",
+  "auto-split, verify frame count/order"
+ ],
+ "ex235": [
+  "auto-split, verify frame count/order"
+ ],
+ "ex236": [
+  "auto-split, verify frame count/order"
+ ],
+ "ex241": [
+  "auto-split, verify frame count/order"
+ ],
+ "ex242": [
+  "auto-split, verify frame count/order"
+ ],
+ "ex243": [
+  "auto-split, verify frame count/order"
+ ],
+ "ex247": [
+  "auto-split, verify frame count/order"
+ ],
+ "ex248": [
+  "auto-split, verify frame count/order"
+ ],
+ "ex254": [
+  "auto-split, verify frame count/order"
+ ],
+ "ex255": [
+  "auto-split, verify frame count/order"
+ ],
+ "ex257": [
+  "auto-split, verify frame count/order"
+ ],
+ "ex013": [
+  "tall narrow frames: may contain stacked/merged frames, verify"
+ ],
+ "ex024": [
+  "tall narrow frames: may contain stacked/merged frames, verify"
+ ],
+ "ex190": [
+  "tall narrow frames: may contain stacked/merged frames, verify"
+ ],
+ "ex191": [
+  "tall narrow frames: may contain stacked/merged frames, verify"
+ ],
+ "ex205": [
+  "tall narrow frames: may contain stacked/merged frames, verify"
+ ]
+}
