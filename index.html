@@ -7452,8 +7452,8 @@ const CoachExercises = {
     const user = App.currentUser;
     const library = DB.getExerciseLibrary();
     const allExDB = ExDB.exercises; // legacy exercises
-    const totalEx = library.length + allExDB.length;
-    const published = library.filter(e => e.isPublished).length + allExDB.length;
+    const totalEx = library.length;                                   // single library (no legacy double count)
+    const published = library.filter(e => e.isPublished !== false).length;
     const assignments = DB.getExerciseAssignments(user.id);
     const trainees = DB.getAssignments(user.id).length;
 
