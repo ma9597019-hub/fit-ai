@@ -2637,7 +2637,7 @@ ul { list-style: none; }
             </div>
           </div>
         </div>
-        <div class="badge badge-cyan" id="ai-mode-badge">وضع المحاكاة</div>
+        <div class="badge badge-cyan" id="ai-mode-badge">مساعد التدريب</div>
       </div>
       <div class="chat-container">
         <div class="chat-messages" id="chat-messages"></div>
@@ -3143,7 +3143,24 @@ ul { list-style: none; }
             <div class="instruction-status" id="inst-status-badge"><span>⚪</span><span id="inst-status-text">مسودة</span></div>
           </div>
           <textarea class="ai-instruction-editor" id="ai-instructions-text"
-            placeholder="اكتب تعليماتك المخصصة للمدرب الذكي هنا...&#10;&#10;مثال: أنت مدرب لياقة بدنية محترف. اتبع منهجي المعتمد في التدريب. راعِ دائماً مستوى اللياقة والوضع الصحي للمتدرب. لا تقترح تمارين تتعارض مع إصابات المتدرب..."></textarea>
+            placeholder="اكتب تعليماتك المخصصة للمدرب الذكي هنا...&#10;&#10;مثال: أنت مدرب لياقة بدنية محترف. اتبع منهجي المعتمد في التدريب. راعِ دائماً مستوى اللياقة والوضع الصحي للمتدرب. لا تقترح تمارين تتعارض مع إصابات المتدرب..."></textarea> 
+          <div class="card" style="margin-top:var(--space-3);padding:var(--space-3);border:1px solid var(--border)">
+            <div class="form-label">🎙️ الإملاء الصوتي لتعليمات المدرب</div>
+            <div class="t-xs c-muted" style="margin-bottom:var(--space-2)">حوّل كلامك إلى نص قابل للتعديل داخل مربع التعليمات، أو سجّل ملاحظة صوتية للاستماع إليها لاحقاً.</div>
+            <div style="display:flex;gap:var(--space-2);flex-wrap:wrap;align-items:center">
+              <select id="ai-voice-lang" class="form-input" style="width:auto">
+                <option value="ar-EG">العربية - مصر</option><option value="ar-SA">العربية</option><option value="en-US">English</option>
+              </select>
+              <button type="button" class="btn btn-sm btn-secondary" id="ai-dict-btn" onclick="AIManagement.toggleDictation()">🗣️ ابدأ تحويل الكلام إلى نص</button>
+              <button type="button" class="btn btn-sm btn-secondary" id="ai-rec-btn" onclick="AIManagement.toggleRecording()">⏺ تسجيل صوتي</button>
+            </div>
+            <div id="ai-dict-live" class="t-xs c-muted" dir="auto" style="margin-top:8px"></div>
+            <div id="ai-rec-status" class="t-xs c-muted" style="margin-top:6px"></div>
+            <div id="ai-rec-player" style="margin-top:8px"></div>
+          </div>
+          <div class="t-xs c-muted" style="margin-top:var(--space-2);line-height:1.7">
+            ملاحظة تقنية: المحادثة الحالية تعمل بوضع المحاكاة وبردود مبنية على قواعد وإعدادات التطبيق؛ ربط نموذج ذكاء اصطناعي فعلي حتى يلتزم بالتعليمات النصية الحرة بالكامل يحتاج إلى API آمن على الخادم.
+          </div>
           <div style="display:flex;gap:var(--space-2);margin-top:var(--space-3)">
             <button class="btn btn-secondary" onclick="AIManagement.saveDraft()" id="btn-save-draft">💾 حفظ مسودة</button>
             <button class="btn btn-primary" onclick="AIManagement.publish()" id="btn-publish">🚀 نشر التعليمات</button>
@@ -4045,6 +4062,36 @@ ul { list-style: none; }
 <script src="assets/exercises/book-library.js"></script>
 <script src="assets/exercises/gif-library.js"></script>
 <script>
+window.FITAIExerciseMedia = {
+  active: null,
+  stopAll() {
+    document.querySelectorAll('img[data-fitai-gif][data-playing="1"]').forEach(img => {
+      img.src = img.dataset.poster || '';
+      img.dataset.playing = '0';
+      const badge = img.parentElement && img.parentElement.querySelector('.ex-play-badge');
+      if (badge) badge.textContent = '▶';
+    });
+    this.active = null;
+  },
+  toggle(img) {
+    if (!img || !img.dataset.fitaiGif) return;
+    const wasActive = img.dataset.playing === '1';
+    this.stopAll();
+    if (!wasActive) {
+      img.src = img.dataset.fitaiGif;
+      img.dataset.playing = '1';
+      this.active = img;
+      const badge = img.parentElement && img.parentElement.querySelector('.ex-play-badge');
+      if (badge) badge.textContent = '❚❚';
+    }
+  }
+};
+document.addEventListener('click', function(e) {
+  if (e.target.closest('.nav-item, .sidebar-item')) window.FITAIExerciseMedia.stopAll();
+});
+</script>
+
+<script>
 
 
 
@@ -4262,7 +4309,8 @@ const Modal = {
     if (el) { el.style.opacity = '0'; el.style.transition = 'opacity 0.2s'; setTimeout(() => { el.remove(); this._stack = this._stack.filter(x => x !== (id || this._stack[this._stack.length-1])); }, 200); }
   },
 
-  closeAll() { this._stack.forEach(id => { const el = document.getElementById(id); if (el) el.remove(); }); this._stack = []; },
+  closeAll() {
+    if (window.FITAIExerciseMedia) window.FITAIExerciseMedia.stopAll(); this._stack.forEach(id => { const el = document.getElementById(id); if (el) el.remove(); }); this._stack = []; },
 };
 
 // ============================================================
@@ -5298,7 +5346,7 @@ const Chat = {
     const time = new Date(m.time).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
     return `
       <div class="chat-msg ${m.role}">
-        ${m.role === 'ai' ? '<div style="width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--primary-glow),var(--cyan-glow));display:flex;align-items:center;justify-content:center;font-size:16px;border:1px solid var(--primary-dim);flex-shrink:0">🤖</div>' : ''}
+        ${m.role === 'ai' ? '<div style="width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--primary-glow),var(--cyan-glow));display:flex;align-items:center;justify-content:center;font-size:16px;border:1px solid var(--primary-dim);flex-shrink:0">✦</div>' : ''}
         <div>
           <div class="msg-bubble">${this.formatMsg(m.content)}</div>
           <div class="msg-time">${time}</div>
@@ -5341,7 +5389,11 @@ const Chat = {
     this.showTyping();
 
     setTimeout(() => {
-      const reply = this.generateAIReply(text);
+      const rawReply = this.generateAIReply(text);
+      const coachId = App.currentUser.coachId || App.getCoachForTrainee(App.currentUser.id);
+      const coachCfg = coachId ? DB.getAIConfig(coachId) : {};
+      const coachInst = coachId ? DB.getAIInstructions(coachId) : {};
+      const reply = this.applyCoachStyle(rawReply, coachCfg, coachInst.published || '');
       const aiMsg = { id: DB.uid(), role: 'ai', content: reply, time: DB.now() };
       this.messages.push(aiMsg);
       this.hideTyping();
@@ -5357,7 +5409,7 @@ const Chat = {
     typer.id = 'typing-bubble';
     typer.className = 'chat-msg ai';
     typer.innerHTML = `
-      <div style="width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--primary-glow),var(--cyan-glow));display:flex;align-items:center;justify-content:center;font-size:16px;border:1px solid var(--primary-dim);flex-shrink:0">🤖</div>
+      <div style="width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--primary-glow),var(--cyan-glow));display:flex;align-items:center;justify-content:center;font-size:16px;border:1px solid var(--primary-dim);flex-shrink:0">✦</div>
       <div class="msg-bubble"><div class="typing-indicator">
         <div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div>
       </div></div>`;
@@ -5369,6 +5421,26 @@ const Chat = {
     this.typing = false;
     const typer = document.getElementById('typing-bubble');
     if (typer) typer.remove();
+  },
+
+  applyCoachStyle(reply, cfg = {}, instructions = '') {
+    let out = String(reply || '');
+    const p = cfg.personality || 'friendly';
+    if (p === 'friendly') {
+      out = out.replace(/يُرجى/g, 'يفضل').replace(/يرجى/g, 'يفضل');
+    } else if (p === 'strict') {
+      out = out.replace(/بالتوفيق في تمرينك!/g, 'التزم بالخطة ونفّذ التمرين بجودة.');
+    } else if (p === 'scientific') {
+      out = out.replace(/استمر!/g, 'حافظ على الاستمرارية مع متابعة الأداء والتعافي.');
+    }
+    // Honor simple, explicit presentation preferences from the coach.
+    if (/بدون (إيموجي|رموز تعبيرية)|لا تستخدم (إيموجي|رموز تعبيرية)/i.test(instructions)) {
+      out = out.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, '').replace(/[ \t]{2,}/g, ' ');
+    }
+    if (/بدون مقدمات|ابدأ بالإجابة مباشرة/i.test(instructions)) {
+      out = out.replace(/^(مرحباً|أهلاً)[^\n]*\n+/i, '');
+    }
+    return out.trim();
   },
 
   generateAIReply(msg) {
@@ -5449,7 +5521,7 @@ const Chat = {
       isAr ? `💪 استمر! كل تمرين يقربك من هدفك. ${hp && hp.targetWeight ? `هدفك: ${hp.targetWeight}كغ وأنت الآن ${hp.weight}كغ – الفارق ${hp.weight - hp.targetWeight}كغ.` : ''}\n\n${hasInstructions ? 'مدربك وضع لك خطة متكاملة، اتبعها بانتظام وستصل!' : 'تواصل مع مدربك لوضع خطة مخصصة.'}`
         : `💪 Keep going! Every workout brings you closer to your goal.\n\n${hasInstructions ? "Your coach has a complete plan for you – follow it consistently!" : 'Contact your coach for a personalized plan.'}`,
 
-      isAr ? `🤖 **ملاحظة:** أعمل وفق تعليمات مدربك المعتمدة. ${hasInstructions ? 'الإرشادات محدّثة ✅' : 'لا توجد تعليمات منشورة بعد.'}\n\nسؤالك: "${msg.substring(0, 50)}..." – يمكنني مساعدتك في: التمارين، التغذية، تقنيات الأداء، أو التعافي.`
+      isAr ? `**توجيه التدريب:** أستخدم إعدادات مدربك المعتمدة. ${hasInstructions ? 'الإرشادات محدّثة ✅' : 'لا توجد تعليمات منشورة بعد.'}\n\nسؤالك: "${msg.substring(0, 50)}..." – يمكنني مساعدتك في: التمارين، التغذية، تقنيات الأداء، أو التعافي.`
         : `🤖 I operate under your coach's approved guidelines.\n\nYour question: "${msg.substring(0, 50)}..."\n\nI can help with: workouts, nutrition, technique, or recovery.`,
     ];
 
@@ -6693,6 +6765,7 @@ const AIManagement = {
 
     this.updateStatusBadge(aiInst);
     this.renderVersions(aiInst);
+    this._loadVoice();
   },
 
   selectPersonality(id, el) {
@@ -6711,6 +6784,101 @@ const AIManagement = {
     text.textContent = isPublished ? 'منشور' : 'مسودة';
   },
 
+  _dictation: null,
+  _recorder: null,
+  _recordChunks: [],
+  _recording: false,
+  _voiceDb() {
+    return new Promise((resolve, reject) => {
+      const req = indexedDB.open('fitai_coach_instruction_voice', 1);
+      req.onupgradeneeded = () => { if (!req.result.objectStoreNames.contains('audio')) req.result.createObjectStore('audio'); };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+  },
+  async _loadVoice() {
+    try {
+      const db = await this._voiceDb();
+      const blob = await new Promise((resolve, reject) => {
+        const tx = db.transaction('audio', 'readonly');
+        const req = tx.objectStore('audio').get(App.currentUser.id);
+        req.onsuccess = () => resolve(req.result || null);
+        req.onerror = () => reject(req.error);
+      });
+      const player = document.getElementById('ai-rec-player');
+      if (player && blob) player.innerHTML = '<audio controls style="width:100%" src="' + URL.createObjectURL(blob) + '"></audio>';
+    } catch (e) { console.warn('Could not load saved coach voice note', e); }
+  },
+  async toggleRecording() {
+    const status = document.getElementById('ai-rec-status');
+    const btn = document.getElementById('ai-rec-btn');
+    if (this._recording && this._recorder) {
+      this._recorder.stop();
+      this._recording = false;
+      if (btn) btn.textContent = '⏺ تسجيل صوتي';
+      if (status) status.textContent = 'جارٍ حفظ التسجيل...';
+      return;
+    }
+    if (!navigator.mediaDevices || !window.MediaRecorder) {
+      Toast.error('تسجيل الصوت غير مدعوم في هذا المتصفح أو يحتاج إلى اتصال آمن HTTPS.');
+      return;
+    }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      this._recordChunks = [];
+      this._recorder = new MediaRecorder(stream);
+      this._recorder.ondataavailable = e => { if (e.data && e.data.size) this._recordChunks.push(e.data); };
+      this._recorder.onstop = async () => {
+        stream.getTracks().forEach(t => t.stop());
+        const blob = new Blob(this._recordChunks, { type: this._recorder.mimeType || 'audio/webm' });
+        try {
+          const db = await this._voiceDb();
+          await new Promise((resolve, reject) => {
+            const tx = db.transaction('audio', 'readwrite');
+            tx.objectStore('audio').put(blob, App.currentUser.id);
+            tx.oncomplete = resolve; tx.onerror = () => reject(tx.error);
+          });
+          const player = document.getElementById('ai-rec-player');
+          if (player) player.innerHTML = '<audio controls style="width:100%" src="' + URL.createObjectURL(blob) + '"></audio>';
+          if (status) status.textContent = 'تم حفظ التسجيل الصوتي على هذا الجهاز.';
+        } catch (e) { if (status) status.textContent = 'تعذر حفظ التسجيل.'; }
+      };
+      this._recorder.start();
+      this._recording = true;
+      if (btn) btn.textContent = '⏹ إيقاف التسجيل';
+      if (status) status.textContent = 'جاري التسجيل... اضغط إيقاف عند الانتهاء.';
+    } catch (e) { Toast.error('لم يتم السماح باستخدام الميكروفون.'); }
+  },
+  toggleDictation() {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) { Toast.error('تحويل الكلام إلى نص غير مدعوم في هذا المتصفح. جرّب Chrome أو Edge.'); return; }
+    const btn = document.getElementById('ai-dict-btn');
+    const live = document.getElementById('ai-dict-live');
+    if (this._dictation) { this._dictation.stop(); this._dictation = null; if (btn) btn.textContent = '🗣️ ابدأ تحويل الكلام إلى نص'; return; }
+    const recognition = new SR();
+    recognition.lang = (document.getElementById('ai-voice-lang') || {}).value || 'ar-EG';
+    recognition.continuous = true;
+    recognition.interimResults = true;
+    recognition.onresult = e => {
+      let finalText = '', interim = '';
+      for (let i = e.resultIndex; i < e.results.length; i++) {
+        const phrase = e.results[i][0].transcript;
+        if (e.results[i].isFinal) finalText += phrase + ' '; else interim += phrase;
+      }
+      const area = document.getElementById('ai-instructions-text');
+      if (finalText && area) {
+        area.value = (area.value.trim() ? area.value.trim() + '\n' : '') + finalText.trim();
+        area.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+      if (live) live.textContent = interim ? 'جارٍ الاستماع: ' + interim : 'تمت إضافة النص إلى التعليمات ويمكنك تعديله قبل الحفظ.';
+    };
+    recognition.onerror = e => { if (live) live.textContent = 'تعذر الإملاء الصوتي: ' + e.error; };
+    recognition.onend = () => { this._dictation = null; if (btn) btn.textContent = '🗣️ ابدأ تحويل الكلام إلى نص'; };
+    this._dictation = recognition;
+    recognition.start();
+    if (btn) btn.textContent = '⏹ إيقاف الإملاء';
+    if (live) live.textContent = 'تحدث الآن...';
+  },
   saveDraft() {
     const user = App.currentUser;
     const text = document.getElementById('ai-instructions-text').value.trim();
@@ -9419,9 +9587,11 @@ const ExLibrary = {
   /** Tap on a card image: play THIS exercise only (stops any other); tap again to stop. Tapping elsewhere opens details. */
   togglePlay(ev, img) {
     ev.stopPropagation();
-    const on = img.dataset.playing === '1';
-    document.querySelectorAll('.ex-img-card img[data-playing="1"]').forEach(o => { o.src = o.dataset.poster; o.dataset.playing = '0'; const b = o.parentElement.querySelector('.ex-play-badge'); if (b) b.textContent = '▶'; });
-    if (!on) { img.src = img.dataset.gif; img.dataset.playing = '1'; const b = img.parentElement.querySelector('.ex-play-badge'); if (b) b.textContent = '❚❚'; }
+    window.FITAIExerciseMedia.toggle(img);
+  },
+  toggleDetailGif(ev, img) {
+    if (ev) ev.stopPropagation();
+    window.FITAIExerciseMedia.toggle(img);
   },
   renderCard(ex) {
     const imgUrl = ex.thumb || ex.poster || ExDB.getImageUrl(ex.imgKey);
@@ -9432,7 +9602,7 @@ const ExLibrary = {
       <div class="ex-library-card" onclick="ExLibrary.showDetail('${ex.id}')">
         <div class="ex-img-card" style="aspect-ratio:4/3">
           ${imgUrl
-            ? `<img class="${(ex.thumb||ex.poster)?'book-ill':''}" src="${imgUrl}" data-poster="${imgUrl}" data-gif="${ex.gif||''}" ${ex.gif?'onclick="ExLibrary.togglePlay(event,this)"':''} alt="${ex.nameAr||ex.nameEn||''}" loading="lazy" decoding="async" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">${ex.gif?'<span class="ex-play-badge">▶</span>':''}`
+            ? `<img class="${(ex.thumb||ex.poster)?'book-ill':''}" src="${imgUrl}" data-poster="${imgUrl}" data-fitai-gif="${ex.gif||''}" ${ex.gif?'onclick="ExLibrary.togglePlay(event,this)"':''} alt="${ex.nameAr||ex.nameEn||''}" loading="lazy" decoding="async" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">${ex.gif?'<span class="ex-play-badge">▶</span>':''}`
             : ''}
           <div class="ex-img-placeholder" style="${imgUrl ? 'display:none' : ''}">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="width:40px;height:40px;opacity:0.3">
@@ -9491,8 +9661,9 @@ const ExLibrary = {
   showDetail(id) {
     const ex = ExDB.getById(id);
     if (!ex) return;
+    window.FITAIExerciseMedia.stopAll();
     ExDB.addRecentlyViewed(id);
-    const imgUrl  = ex.gif || ex.illustration || ExDB.getImageUrl(ex.imgKey) || ExDB.getPlaceholderSVG(ex.nameAr, ex.cat);
+    const imgUrl  = ex.poster || ex.thumb || ex.illustration || ExDB.getImageUrl(ex.imgKey) || ExDB.getPlaceholderSVG(ex.nameAr, ex.cat);
     const isFav   = ExDB.isFavorite(id);
     const diffLabels = ['','مبتدئ','متوسط','متقدم'];
     const diffColors = ['','var(--primary)','var(--cyan)','var(--red)'];
@@ -9512,7 +9683,8 @@ const ExLibrary = {
 
       <!-- Hero Image -->
       <div class="ex-detail-hero${(ex.gif||ex.illustration)?' book-ill':''}${ex.gif?' gif-hero':''}">
-        <img src="${imgUrl}" alt="${ex.nameAr||ex.nameEn||''}" onerror="this.src='${ExDB.getPlaceholderSVG(ex.nameAr, ex.cat)}'">
+        <img src="${imgUrl}" alt="${ex.nameAr||ex.nameEn||''}" data-poster="${imgUrl}" data-fitai-gif="${ex.gif||''}" data-playing="0" onerror="this.src='${ExDB.getPlaceholderSVG(ex.nameAr, ex.cat)}'">
+        ${ex.gif ? `<button type="button" class="btn btn-primary btn-sm" style="position:absolute;bottom:12px;left:12px;z-index:3" onclick="ExLibrary.toggleDetailGif(event,this.previousElementSibling)">▶ ${L.lang==='ar'?'شاهد الحركة':'Play animation'}</button>` : ''}
         <div class="hero-badge">
           <span class="badge" style="background:rgba(0,0,0,0.6);color:${diffColors[ex.diff]};border:1px solid ${diffColors[ex.diff]}40">
             ${diffLabels[ex.diff]}
