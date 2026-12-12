@@ -8900,7 +8900,7 @@ const ExStore = {
   /** One-time replacement: old library (300 seed) -> GIF library (+ book data merged). Old data is backed up; ids in
    *  assignments / videos / favourites are remapped to the new ids where an equivalent exists. */
   _replaceLibrary() {
-    const G = window.FITAI_GIFS, B = window.FITAI_BOOK; if (!G || !G.exercises) { this._initSeed(); return; }
+    const G = window.FITAI_GIFS, B = window.FITAI_BOOK; if (!G || !Array.isArray(G.exercises)) { console.error('FIT AI: gif-library.js was not loaded or has an invalid format.'); this._initSeed(); return; }
     const mk = 'ex_lib_replaced'; const m = DB.get(mk);
     if (m && m.gifVersion >= G.version && m.count === G.exercises.length && (this.all().length > 0)) return;
     const old = this.all();
@@ -8937,7 +8937,8 @@ const ExStore = {
     const favs = DB.get('ex_favs'); if (Array.isArray(favs)) DB.set('ex_favs', [...new Set(favs.map(mapId))]);
     DB.set(this.META, { version: this.VERSION, at: DB.now() });             // stops the legacy seed from loading again
     DB.set(mk, { gifVersion: G.version, count: G.exercises.length, total: res.added + res.updated, errors: res.errors.length, remapped, orphanLegacyRefs: orphan, custom: custom.length, at: DB.now() });
-    if (res.errors.length) console.warn('library replace errors', res.errors.slice(0, 5));
+    if (res.errors.length) console.warn('FIT AI exercise import errors', res.errors.slice(0, 20));
+    console.info('FIT AI exercise library loaded:', {source: G.exercises.length, imported: this.all().length, rejected: res.errors.length, categories: [...new Set(G.exercises.map(x => x.cat))]});
   },
   /** Animated exercise library (assets/exercises/gif-library.js): attaches to linked records, adds the rest. */
   _importGifs() {
@@ -9746,7 +9747,7 @@ const ExLibrary = {
     window.FITAIExerciseMedia.toggle(img);
   },
   renderCard(ex) {
-    const imgUrl = ex.thumb || ex.poster || ExDB.getImageUrl(ex.imgKey);
+    const imgUrl = ex.thumb || ex.poster || ExDB.getImageUrl(ex.imgKey) || ExDB.getPlaceholderSVG(ex.nameAr, ex.cat);
     const isFav  = ExDB.isFavorite(ex.id);
     const diffLabels = ['','مبتدئ','متوسط','متقدم'];
     const diffColors = ['','badge-primary','badge-cyan','badge-red'];
