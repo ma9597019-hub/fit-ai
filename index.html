@@ -4075,34 +4075,21 @@ ul { list-style: none; }
 <script src="assets/exercises/book-library.js"></script>
 <script src="assets/exercises/gif-library.js"></script>
 <script>
-/* FIT AI MEDIA PATH + REIMPORT FIX (must run before App.init) */
+/* FIT AI MEDIA FIX v4 — exact repository paths + static first-frame posters.
+   Runs before App.init so the updated manifest is imported once. */
 (function () {
   'use strict';
   const G = window.FITAI_GIFS;
   if (!G || !Array.isArray(G.exercises)) {
-    console.error('[FIT AI] GIF manifest missing: assets/exercises/gif-library.js');
+    console.error('[FIT AI] GIF manifest missing or invalid.');
     return;
   }
-  const fix = (value) => {
-    if (typeof value !== 'string' || !value) return value;
-    return value.replace(/^\.?\/?assets\/exercises\/gifs\//i, 'assets/exercises/')
-                .replace(/^\/?assets\/exercises\/gifs\//i, 'assets/exercises/');
-  };
-  let changed = 0;
-  G.exercises.forEach((ex) => {
-    const before = ex.gif;
-    ex.gif = fix(ex.gif);
-    ex.poster = fix(ex.poster);
-    if (before !== ex.gif) changed++;
-  });
-  // ExStore checks this version marker before rebuilding its local exercise records.
-  G.version = Math.max(Number(G.version) || 0, 3);
-  try {
-    localStorage.removeItem('fitai_ex_lib_replaced');
-    localStorage.removeItem('fitai_ex_gif_meta');
-  } catch (e) { console.warn('[FIT AI] Could not reset exercise import markers', e); }
-  console.info('[FIT AI] GIF paths prepared before app initialization:',
-    G.exercises.length, 'exercises; corrected paths:', changed);
+  G.version = Math.max(Number(G.version) || 0, 4);
+  // ExStore compares this version with fitai_ex_lib_replaced and rebuilds once.
+  // Remove only stale missing-image warnings from the old broken paths.
+  try { localStorage.removeItem('fitai_ex_missing_assets'); } catch (_) {}
+  // Keep the import marker afterwards so the library is not re-imported on every visit.
+  console.info('[FIT AI] Media manifest ready:', G.exercises.length, 'GIF exercises; version', G.version);
 })();
 </script>
 <script>
@@ -7892,8 +7879,11 @@ const CoachExercises = {
     return `<div class="card" style="margin-bottom:var(--space-3)">
       <!-- Animation Preview -->
       <div style="aspect-ratio:4/3;background:var(--bg-elevated);display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;border-radius:var(--r-xl) var(--r-xl) 0 0">
-        <div style="position:absolute;inset:0">${ExAnim.html(ex,{fill:true})}</div>
-        ${(DB.get('ex_missing_assets')||{})[ex.id] ? `<div class="badge" style="position:absolute;bottom:8px;left:8px;font-size:9px;background:var(--amber);color:#000">⚠️ ينقص ملف الرسم</div>` : ''}
+        <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:var(--bg-card)">
+          ${ex.poster ? `<img src="${ex.poster}" alt="${ex.nameAr||ex.nameEn||''}" data-poster="${ex.poster}" data-fitai-gif="${ex.gif||''}" data-playing="0" ${ex.gif ? 'onclick="ExLibrary.togglePlay(event,this)"' : ''} loading="lazy" decoding="async" style="width:100%;height:100%;object-fit:contain;cursor:${ex.gif?'pointer':'default'}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">` : ''}
+          <div style="display:${ex.poster?'none':'flex'};align-items:center;justify-content:center;flex-direction:column;gap:6px;width:100%;height:100%;color:var(--text-muted)"><span style="font-size:28px">🏋️</span><span style="font-size:11px">${ex.nameAr||ex.nameEn||''}</span></div>
+        </div>
+        ${ex.gif ? '<div class="badge" style="position:absolute;bottom:8px;left:8px;font-size:9px;background:var(--primary);color:#000">▶ شاهد الحركة</div>' : ''}
         <!-- Status badges -->
         <div style="position:absolute;top:8px;right:8px;display:flex;gap:4px;flex-direction:column;align-items:flex-end">
           <div class="badge ${isPublished ? 'badge-primary' : 'badge-muted'}" style="font-size:9px">${isPublished ? '✓ منشور' : '📝 مسودة'}</div>
@@ -9777,7 +9767,7 @@ const ExLibrary = {
     window.FITAIExerciseMedia.toggle(img);
   },
   renderCard(ex) {
-    const imgUrl = ex.thumb || ex.poster || ExDB.getImageUrl(ex.imgKey);
+    const imgUrl = ex.poster || ex.thumb || ExDB.getImageUrl(ex.imgKey);
     const isFav  = ExDB.isFavorite(ex.id);
     const diffLabels = ['','مبتدئ','متوسط','متقدم'];
     const diffColors = ['','badge-primary','badge-cyan','badge-red'];
