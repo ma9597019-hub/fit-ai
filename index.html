@@ -4074,7 +4074,37 @@ ul { list-style: none; }
 <script type="application/json" id="fitai-exercise-seed">{"categories":[],"exercises":[]}</script>
 <script src="assets/exercises/book-library.js"></script>
 <script src="assets/exercises/gif-library.js"></script>
-<script src="assets/exercises/fitai-library-fix.js"></script>
+<script>
+/* FIT AI MEDIA PATH + REIMPORT FIX (must run before App.init) */
+(function () {
+  'use strict';
+  const G = window.FITAI_GIFS;
+  if (!G || !Array.isArray(G.exercises)) {
+    console.error('[FIT AI] GIF manifest missing: assets/exercises/gif-library.js');
+    return;
+  }
+  const fix = (value) => {
+    if (typeof value !== 'string' || !value) return value;
+    return value.replace(/^\.?\/?assets\/exercises\/gifs\//i, 'assets/exercises/')
+                .replace(/^\/?assets\/exercises\/gifs\//i, 'assets/exercises/');
+  };
+  let changed = 0;
+  G.exercises.forEach((ex) => {
+    const before = ex.gif;
+    ex.gif = fix(ex.gif);
+    ex.poster = fix(ex.poster);
+    if (before !== ex.gif) changed++;
+  });
+  // ExStore checks this version marker before rebuilding its local exercise records.
+  G.version = Math.max(Number(G.version) || 0, 3);
+  try {
+    localStorage.removeItem('fitai_ex_lib_replaced');
+    localStorage.removeItem('fitai_ex_gif_meta');
+  } catch (e) { console.warn('[FIT AI] Could not reset exercise import markers', e); }
+  console.info('[FIT AI] GIF paths prepared before app initialization:',
+    G.exercises.length, 'exercises; corrected paths:', changed);
+})();
+</script>
 <script>
 window.FITAIExerciseMedia = {
   active: null,
